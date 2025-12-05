@@ -161,6 +161,37 @@
                 <button type="submit" class="btn btn-primary">🔍 Search</button>
             </form>
         </div>
+
+        <div class="search-form-advanced" style="margin-top: 20px; border: 1px solid #ccc; padding: 15px; border-radius: 8px;">
+            <h3 style="color: #667eea; margin-bottom: 15px;">🔍 Advanced Search</h3>
+            <form th:action="@{/products/advanced-search}" method="get" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label for="name" style="display: block; font-weight: bold; margin-bottom: 5px;">Name (Contains)</label>
+                    <input type="text" id="name" name="name" th:value="${param.name}" placeholder="Product Name" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+               <div style="flex: 1; min-width: 150px;">
+    <label for="category" style="display: block; font-weight: bold; margin-bottom: 5px;">Category Filter</label>
+    <select name="category" onchange="this.form.submit()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" id="category">
+        <option value="" th:selected="${selectedCategory == null or selectedCategory == ''}">All Categories</option> 
+        
+        <option th:each="cat : ${categories}" 
+                th:value="${cat}" 
+                th:text="${cat}"
+                th:selected="${cat == selectedCategory}">Category Name</option>
+    </select>
+</div>
+                <div style="flex: 1; min-width: 120px;">
+                    <label for="minPrice" style="display: block; font-weight: bold; margin-bottom: 5px;">Min Price</label>
+                    <input type="number" id="minPrice" name="minPrice" th:value="${param.minPrice}" step="0.01" placeholder="Min Price" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="flex: 1; min-width: 120px;">
+                    <label for="maxPrice" style="display: block; font-weight: bold; margin-bottom: 5px;">Max Price</label>
+                    <input type="number" id="maxPrice" name="maxPrice" th:value="${param.maxPrice}" step="0.01" placeholder="Max Price" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="align-self: flex-end; padding: 8px 15px;">Search</button>
+                <a th:href="@{/products}" class="btn" style="align-self: flex-end; padding: 8px 15px; background-color: #f0f0f0; color: #333;">Reset</a>
+            </form>
+        </div>
         
         <!-- Products Table -->
         <div th:if="${products != null and !products.isEmpty()}">
@@ -168,8 +199,37 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Code</th>
-                        <th>Name</th>
+                       <th>
+    <a th:href="@{/products/advanced-search(
+        sortBy='productCode', 
+        sortDir=${sortBy == 'productCode' and sortDir == 'asc' ? 'desc' : 'asc'},
+        name=${name}, 
+        category=${selectedCategory}, 
+        minPrice=${minPrice}, 
+        maxPrice=${maxPrice}
+      )}">
+        Code
+        <span th:if="${sortBy == 'productCode'}" 
+              th:text="${sortDir == 'asc' ? '▲' : '▼'}">
+        </span>
+    </a>
+</th>
+                       <th>
+    <a th:href="@{/products/advanced-search(
+                sortBy='name', 
+                sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'},
+                name=${name}, 
+                category=${selectedCategory}, 
+                minPrice=${minPrice}, 
+                maxPrice=${maxPrice},
+                page=${currentPage} 
+              )}">
+        Name
+        <span th:if="${sortBy == 'name'}" 
+              th:text="${sortDir == 'asc' ? '▲' : '▼'}">
+        </span>
+    </a>
+</th>
                         <th>Price</th>
                         <th>Quantity</th>
                         <th>Category</th>
@@ -198,6 +258,44 @@
                 </tbody>
             </table>
         </div>
+
+        <div th:if="${totalPages > 0}" style="margin-top: 20px; display: flex; justify-content: center; gap: 5px;">
+    
+   <a th:if="${currentPage > 0}"
+   th:href="@{/products/advanced-search(
+       page=${currentPage - 1}, 
+       name=${name}, 
+       category=${selectedCategory}, 
+       minPrice=${minPrice}, 
+       maxPrice=${maxPrice},
+       sortBy=${sortBy},          sortDir=${sortDir}          )}"
+   class="btn btn-sm" style="background-color: #eee;">Previous</a>
+
+    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+        <a th:href="@{/products/advanced-search(
+            page=${i}, 
+            name=${name}, 
+            category=${selectedCategory}, 
+            minPrice=${minPrice}, 
+            maxPrice=${maxPrice},
+            sortBy=${sortBy},         sortDir=${sortDir}         )}"
+           th:text="${i + 1}"
+           class="btn btn-sm"
+           th:classappend="${currentPage == i} ? 'btn-primary' : ''"
+           style="background-color: #eee; min-width: 30px; text-align: center; display: inline-block;">
+        </a>
+    </span>
+
+    <a th:if="${currentPage < totalPages - 1}"
+       th:href="@{/products/advanced-search(
+           page=${currentPage + 1}, 
+           name=${name}, 
+           category=${selectedCategory}, 
+           minPrice=${minPrice}, 
+           maxPrice=${maxPrice},
+           sortBy=${sortBy},          sortDir=${sortDir}          )}"
+       class="btn btn-sm" style="background-color: #eee;">Next</a>
+</div>
         
         <!-- Empty State -->
         <div th:if="${products == null or products.isEmpty()}" class="empty-state">
